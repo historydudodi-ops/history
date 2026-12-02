@@ -115,6 +115,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .savebox.err{border-left-color:var(--red)}.savebox.err b{color:var(--red)}
 .savebox small{display:block;color:var(--soft);font-size:12px}
 .savebox .btn{min-height:38px;padding:0 14px}
+.rankbox{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.rankbox h5{margin:0;font-family:"Nanum Myeongjo",serif;font-size:18px}
+.rankhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rankhead .btn{min-height:34px;padding:0 12px;font-size:14px}
+.mine{margin:6px 0 8px;font-size:15px}.mine b{color:var(--red);font-size:20px}
+.rank{width:100%;border-collapse:collapse;font-size:14px}
+.rank td{padding:5px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rank td.n{width:3em;font-weight:700;color:var(--gold)}
+.rank td.nk{word-break:break-all;font-weight:700}
+.rank td.r{text-align:right;white-space:nowrap;color:var(--soft)}
+.rank tr.me td{background:var(--paper2)}.rank tr.me td.nk{color:var(--red)}
+.rank tr.gap td{text-align:center;color:var(--soft);border-top:1px dashed var(--line)}
 @media(max-height:760px){.hero p{font-size:15px;line-height:1.55}.rules{font-size:14px}}
 @media(max-width:640px){.names{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -559,7 +571,7 @@ function tallyText(){
 function start(){
   const sur=($('sur').value||'김').trim().slice(0,4)||'김';
   const nick=($('nick').value||'').trim().slice(0,10)||`${sur}씨 가장`;
-  S={sur,nick,fac:null,path:[],gen:1,king:'선조',i:0,snap:null,falls:{poison:0,exile:0,jail:0,exec:0,home:0,war:0},rec:[],saved:false,saving:false};
+  S={sur,nick,fac:null,path:[],gen:1,king:'선조',i:0,snap:null,falls:{poison:0,exile:0,jail:0,exec:0,home:0,war:0},rec:[],saved:false,saving:false,run:newRunId()};
   $('intro').hidden=true;$('game').hidden=false;
   renderEvent();scrollTo({top:0});
 }
@@ -636,6 +648,42 @@ const SB_URL='https://aeaxyautzzgwxcjbcrjp.supabase.co';
 const SB_KEY='sb_publishable_1a8wcNOxbxWmUNDqW64f6g_0Hpy8Ebx';
 let sb=null;
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){sb=null}
+function newRunId(){
+  try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}
+  const b=new Uint8Array(16);
+  try{crypto.getRandomValues(b)}catch(e){for(let i=0;i<16;i++)b[i]=Math.random()*256|0}
+  b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+const fmtMs=ms=>{const s=Math.round((+ms||0)/1000),m=Math.floor(s/60);return m?`${m}분 ${s%60}초`:`${s}초`};
+async function loadRanking(){
+  const box=$('rankbox');if(!box||!sb||!S.saved)return;
+  box.hidden=false;
+  const head=`<div class="rankhead"><h5>오늘의 순위</h5><button class="btn ghost" id="rankre">순위 새로 고침</button></div>`;
+  box.innerHTML=head+'<p class="hint">순위를 불러오는 중이에요…</p>';
+  $('rankre').onclick=loadRanking;
+  const run=S.run;
+  try{
+    const {data,error}=await sb.rpc('get_today_ranking',{p_run_id:run});
+    if(error)throw error;
+    if(S.run!==run)return;
+    const rows=data||[];
+    const me=rows.find(r=>r.is_me),players=rows.length?rows[0].players:0;
+    const top=rows.filter(r=>!r.is_me||rows.indexOf(r)<10).slice(0,10);
+    const tr=r=>`<tr class="${r.is_me?'me':''}"><td class="n">${esc(r.rank_no)}위</td><td class="nk">${esc(r.nickname)}${r.is_me?' (나)':''}</td><td class="r">생존 ${esc(r.score)}/15</td><td class="r">${esc(fmtMs(r.total_ms))}</td></tr>`;
+    let body=top.map(tr).join('');
+    if(me&&!top.includes(me))body+=`<tr class="gap"><td colspan="4">⋯</td></tr>`+tr(me);
+    box.innerHTML=head+
+      (me?`<p class="mine">내 순위 <b>${esc(me.rank_no)}위</b> / 오늘 참여 ${esc(players)}명</p>`:`<p class="mine">오늘 참여 ${esc(players)}명</p>`)+
+      (rows.length?`<table class="rank">${body}</table>`:'<p class="hint">아직 순위에 오른 학생이 없어요.</p>')+
+      `<p class="hint">첫 시도에 살아남은 장 수로 순위를 매기고, 같으면 더 빨리 푼 학생이 앞서요. 오늘 여러 판을 했다면 가장 잘한 판으로 계산해요.</p>`;
+    $('rankre').onclick=loadRanking;
+  }catch(err){
+    box.innerHTML=head+`<p class="hint">순위를 불러오지 못했어요. 잠시 뒤 '순위 새로 고침'을 눌러 주세요. (${esc(err&&err.message||err)})</p>`;
+    $('rankre').onclick=loadRanking;
+  }
+}
 function markDone(ok){
   const r=S.rec[S.i];if(!r||r.done)return;
   r.ms=Math.min(Math.round(performance.now()-r.t0),3600000);
@@ -649,14 +697,15 @@ async function saveResults(){
     if(window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}}
     return}
   const nick=(S.nick||'').trim().slice(0,12)||'이름없음';
-  const rows=E.map((ev,i)=>{const r=S.rec[i]||{};return{nickname:nick,question_id:ev.qid,standard:ev.std,correct:!!r.correct,time_ms:Math.max(0,Math.round(r.ms||0))}});
+  const rows=E.map((ev,i)=>{const r=S.rec[i]||{};return{nickname:nick,question_id:ev.qid,standard:ev.std,correct:!!r.correct,time_ms:Math.max(0,Math.round(r.ms||0)),run_id:S.run}});
   S.saving=true;saveMsg('','기록을 선생님께 보내는 중이에요…');
   try{
     const {error}=await sb.from('quiz_results').insert(rows);
-    if(error)throw error;
+    if(error&&error.code!=='23505')throw error;   /* 23505 = 이미 저장된 판 */
     S.saved=true;
     const n=rows.filter(r=>r.correct).length;
     saveMsg('ok',`<span><b>저장 완료!</b> ${esc(nick)} 님의 기록 ${rows.length}문항(첫 시도에 살아남은 장 ${n}개)이 선생님께 전달되었어요.</span>`);
+    loadRanking();
   }catch(err){
     saveMsg('err',`<span><b>저장 실패</b> 기록을 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.<small>오류 내용: ${esc(err&&err.message||err)}</small></span><button class="btn ghost" id="resave">다시 저장</button>`);
   }finally{S.saving=false}
@@ -675,6 +724,7 @@ function resultBox(){
    <p class="big">${resultLine()}</p>
    <p class="tally">사약 ${f.poison} · 유배 ${f.exile} · 옥사 ${f.jail} · 처형 ${f.exec} · 파직·낙향 ${f.home} · 최후 ${f.war} / 걸어온 길: 사림 → ${S.path.map(p=>F[p]).join(' → ')}</p>
    <div class="savebox" id="savebox" role="status" aria-live="polite">기록을 선생님께 보내는 중이에요…</div>
+   <div class="rankbox" id="rankbox" hidden></div>
    <p class="hint">${g.d} (실제 문과는 33명을 뽑아 갑과 3명, 을과 7명, 병과 23명으로 나누었고, 갑과 1등이 장원이다.)</p></div></div>`;
 }
 function openDex(){
