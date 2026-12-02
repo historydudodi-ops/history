@@ -6,7 +6,7 @@
 <title>조선의 붕당에서 살아남기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&text=%E8%B3%9C%E8%97%A5%E6%B5%81%E9%85%8D%E7%8D%84%E6%AD%BB%E8%99%95%E5%88%91%E7%BD%B7%E8%81%B7%E8%90%BD%E9%84%95%E6%9C%80%E5%BE%8C%E7%94%9F%E5%AD%98&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&text=%E8%B3%9C%E8%97%A5%E6%B5%81%E9%85%8D%E7%8D%84%E6%AD%BB%E8%99%95%E5%88%91%E7%BD%B7%E8%81%B7%E8%90%BD%E9%84%95%E6%9C%80%E5%BE%8C%E7%94%9F%E5%AD%98%E5%A3%AF%E5%85%83%E7%94%B2%E7%A7%91%E4%B9%99%E4%B8%99%E6%A6%9C&display=block">
 <style>
 /* VOICE: 성세천하처럼 한 번의 선택에 목숨이 갈리는 궁중 서바이벌, 말은 중학생 눈높이로 쉽게
    IDEA: 사극의 한 장면을 그린 삽화 + 그 아래 펼쳐지는 선택지, 결말은 인주로 찍는 도장
@@ -25,20 +25,24 @@ button,input{font:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
 [hidden]{display:none!important}
+#intro{min-height:100svh;display:grid;align-items:center;padding-block:clamp(14px,3vh,32px)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:center;color:#f3efe2}
-.hero h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:0 0 14px;text-wrap:balance}
+.hero h1{font-size:clamp(32px,min(5vw,7vh),56px);line-height:1.08;margin:0 0 min(14px,1.6vh);text-wrap:balance}
 .hero p{color:#d5d8e6;max-width:34em;margin:0 0 10px}
 .art{width:100%;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 18px 46px #0006}
 .art svg{display:block;width:100%;height:auto}
 .art img.ink{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
-.startbox{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px;margin-top:16px;max-width:31em}
+.startbox{background:var(--paper);color:var(--ink);border-radius:14px;padding:clamp(12px,2vh,18px);margin-top:min(16px,2vh);max-width:32em}
+.names{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.names input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper2);color:var(--ink);font-size:16px}
+.names label{font-size:14px}
 .startbox label{font-weight:700;display:block;margin-bottom:6px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row input{flex:1 1 120px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper2);color:var(--ink);font-size:16px}
 .btn{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.rules{margin:12px 0 0;padding-left:1.1em;font-size:15px;color:var(--soft)}
+.rules{margin:min(12px,1.4vh) 0 0;line-height:1.55;padding-left:1.1em;font-size:15px;color:var(--soft)}
 .rules b{color:var(--ink)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#f3efe2;margin-bottom:14px}
 .top h2{margin:0;font-size:22px}
@@ -95,6 +99,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .chips span.got.live{background:#2f7a52}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:minmax(0,1fr)}}
+.card .art>svg,.card .art>img.ink{height:clamp(200px,40vh,380px);width:100%;object-fit:cover;object-position:center 60%}
+.lv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lv strong{font-family:"Nanum Myeongjo",serif;font-size:30px;line-height:1;color:var(--red)}
+.lvbar{height:10px;border-radius:6px;background:var(--paper2);overflow:hidden;margin:8px 0 4px}.lvbar i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .5s}
+.grades{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.grades span{font-size:12px;padding:1px 7px;border-radius:5px;background:var(--paper2);color:var(--soft)}.grades span.on{background:var(--red);color:#fff}
+.tally{font-size:14px;color:var(--soft);margin:10px 0 0}.tally b{color:var(--ink)}
+.result{margin-top:16px;border:2px solid var(--red);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.result .gseal{width:74px}.result .gseal svg{width:100%;height:auto;display:block;transform:rotate(-5deg)}
+.result h4{margin:0;font-family:"Nanum Myeongjo",serif;font-size:clamp(22px,3vw,30px);line-height:1.2}
+.result p{margin:6px 0 0}
+.result .big{font-size:18px;font-weight:700}
+@media(max-height:760px){.hero p{font-size:15px;line-height:1.55}.rules{font-size:14px}}
+@media(max-width:640px){.names{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -105,18 +122,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <h1>조선의 붕당에서<br>살아남기</h1>
       <p>1575년, 관리를 추천하는 자리 하나를 두고 선비들이 두 편으로 갈라졌다. 당신은 한 가문의 가장이 되어 기축옥사, 예송, 환국의 소용돌이를 헤쳐 나가야 한다.</p>
       <div class="startbox">
-        <label for="sur">우리 가문의 성씨</label>
-        <div class="row">
-          <input id="sur" maxlength="4" value="김" autocomplete="off">
-          <button class="btn" id="go">가문을 일으키다</button>
+        <div class="names">
+          <div><label for="nick">이름 또는 닉네임</label><input id="nick" maxlength="10" placeholder="예: 홍길동" autocomplete="off"></div>
+          <div><label for="sur">가문의 성씨</label><input id="sur" maxlength="4" value="김" autocomplete="off"></div>
         </div>
         <ul class="rules">
-          <li><b>한 번의 선택</b>에 가문의 운명이 갈린다.</li>
-          <li>잘못 고르면 그 자리에서 <b>사약, 유배, 처형</b>을 당한다.</li>
-          <li>살아남으면 다음 장으로. 15장을 버티면 영조의 탕평 시대에 닿는다.</li>
-          <li>죽어도 괜찮다. 그 장부터 다시 고를 수 있고, 만난 결말은 <b>결말 도감</b>에 쌓인다.</li>
+          <li><b>한 번의 선택</b>에 가문의 운명이 갈린다. 잘못 고르면 그 자리에서 <b>사약, 유배, 처형</b>!</li>
+          <li>죽어도 그 장부터 다시 고를 수 있다. 하지만 무너진 횟수는 모두 기록된다.</li>
+          <li>15장을 버티면 무너진 횟수로 <b>정치력 등급</b>이 정해진다. 목표는 장원급제!</li>
         </ul>
-        <div class="row" style="margin-top:12px"><button class="btn ghost" id="dex0">결말 도감 보기</button></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="go">가문을 일으키다</button><button class="btn ghost" id="dex0">결말 도감 보기</button></div>
       </div>
     </div>
     <div class="art" id="heroart" aria-hidden="true"></div>
@@ -131,6 +146,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="grid">
     <div class="card" id="card" aria-live="polite"></div>
     <aside class="side">
+      <div class="panel">
+        <h4>정치력</h4>
+        <div id="lvp"></div>
+      </div>
       <div class="panel">
         <h4>진행</h4>
         <div class="tl" id="tl"></div>
@@ -255,7 +274,7 @@ home:()=>`<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offs
 BG.glory=BG.stele;
 
 function scene(bg,chars,fg=''){
-  return `<svg viewBox="0 0 800 400" role="img" aria-label="장면 삽화">${BG[bg]()}${chars.map(fig).join('')}${fg}</svg>`;
+  return `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="장면 삽화">${BG[bg]()}${chars.map(fig).join('')}${fg}</svg>`;
 }
 
 /* ---------- 이야기 ---------- */
@@ -486,7 +505,7 @@ note:'탕평비에는 "두루 어울리고 편을 가르지 않는 것이 군자
 ];
 
 const STAMP={poison:'사약',exile:'유배',jail:'옥사',exec:'처형',home:'파직',war:'최후',live:'생존'};
-const HAN={'사약':'賜藥','유배':'流配','옥사':'獄死','처형':'處刑','파직':'罷職','낙향':'落鄕','최후':'最後','생존':'生存'};
+const HAN={'사약':'賜藥','유배':'流配','옥사':'獄死','처형':'處刑','파직':'罷職','낙향':'落鄕','최후':'最後','생존':'生存','장원':'壯元','갑과':'甲科','을과':'乙科','병과':'丙科','낙방':'落榜'};
 function seal(word,live){
   const h=HAN[word]||word,seed=Math.floor(Math.random()*900)+1,id='sl'+seed;
   const glyph=(c,y)=>`<text x="50" y="${y}" text-anchor="middle" font-size="60" font-family="'Noto Serif KR','Nanum Myeongjo',serif" font-weight="900" transform="translate(50 ${y}) scale(1 1.12) translate(-50 ${-y})">${c}</text>`;
@@ -517,10 +536,24 @@ const ALL=[];E.forEach((ev,i)=>Object.entries(ev.v).forEach(([vk,v])=>v.ch.forEa
 
 let S;
 const $=id=>document.getElementById(id);
+const GR=[
+ {max:0,k:'장원',t:'장원급제',d:'과거 시험 1등! 한 번도 무너지지 않은 타고난 정치 감각이다.'},
+ {max:2,k:'갑과',t:'갑과 급제',d:'상위권 합격. 몇 번 넘어졌지만 금세 다시 일어섰다.'},
+ {max:5,k:'을과',t:'을과 급제',d:'무난한 합격. 위기를 겪으며 붕당 정치를 배워 갔다.'},
+ {max:9,k:'병과',t:'병과 급제',d:'턱걸이 합격. 여러 번 쓰러졌지만 끝까지 버텼다.'},
+ {max:1e9,k:'낙방',t:'낙방',d:'과거에는 떨어졌다. 그래도 수많은 고비 끝에 살아남은 끈기는 진짜다.'}];
+const fallsN=()=>Object.values(S.falls).reduce((a,b)=>a+b,0);
+const grade=()=>GR.find(g=>fallsN()<=g.max);
+const deaths=()=>S.falls.poison+S.falls.jail+S.falls.exec+S.falls.war;
+function tallyText(){
+  const f=S.falls,d=deaths();
+  return `유배 <b>${f.exile}</b>번 · 죽음 <b>${d}</b>번 · 파직·낙향 <b>${f.home}</b>번`;
+}
 
 function start(){
   const sur=($('sur').value||'김').trim().slice(0,4)||'김';
-  S={sur,fac:null,path:[],gen:1,king:'선조',i:0,snap:null};
+  const nick=($('nick').value||'').trim().slice(0,10)||`${sur}씨 가장`;
+  S={sur,nick,fac:null,path:[],gen:1,king:'선조',i:0,snap:null,falls:{poison:0,exile:0,jail:0,exec:0,home:0,war:0}};
   $('intro').hidden=true;$('game').hidden=false;
   renderEvent();scrollTo({top:0});
 }
@@ -559,7 +592,9 @@ function choose(key,ci){
 
 function ending(e,id){
   const ev=E[S.i];got.add(id);save();
-  const live=e.k==='live',out=['exile','home'].includes(e.k);
+  const fin=S.i===E.length-1;
+  if(!fin)S.falls[e.k]++;
+  const live=e.k==='live'||fin,out=['exile','home'].includes(e.k);
   const me={x:400,name:`${S.sur}씨 가장`,robe:rc(ev.y)};
   let chars;
   if(e.k==='poison')chars=[{...me,x:300,white:1,hat:'none',kneel:1,mood:'scared'},{x:560,name:'금부도사',hat:'gat',robe:'#2c4a7a',badge:false,mood:'angry',flip:1}];
@@ -570,19 +605,36 @@ function ending(e,id){
   const fg=(e.k==='jail'||e.k==='exec')?BG.jailfg():'';
   const n=got.size;
   const pic=IMG[e.k]?`<img class="ink" src="${IMG[e.k]}" alt="${e.st||STAMP[e.k]} 결말 수묵화" width="1400" height="700">`:scene(EBG[e.k],chars,fg);
-  $('card').innerHTML=`<div class="art">${pic}<div class="stamp ${IMG[e.k]?'mul':''}" style="--r:${(-3-Math.random()*8).toFixed(1)}deg" role="img" aria-label="${e.st||STAMP[e.k]} 도장">${seal(e.st||STAMP[e.k],live)}</div><p class="shout ${live?'live':['poison','exec','jail','war'].includes(e.k)?'dead':''}">${SHOUT[e.st||STAMP[e.k]]}</p></div>
+  $('card').innerHTML=`<div class="art">${pic}<div class="stamp ${IMG[e.k]?'mul':''}" style="--r:${(-3-Math.random()*8).toFixed(1)}deg" role="img" aria-label="${e.st||STAMP[e.k]} 도장">${seal(e.st||STAMP[e.k],e.k==='live')}</div><p class="shout ${e.k==='live'?'live':['poison','exec','jail','war'].includes(e.k)?'dead':''}">${SHOUT[e.st||STAMP[e.k]]}</p></div>
   <div class="body"><div class="endk"><b style="color:var(--red)">${e.st||STAMP[e.k]}</b> · ${live?'생존 결말':'몰락 결말'} · ${ev.y}년 「${ev.t}」</div>
   <h3>${e.t}</h3><p style="margin:0">${e.x}</p>
   <div class="note"><h4>실제 역사에서는</h4><p>${ev.note}</p></div>
+  ${fin?resultBox():`<p class="tally">이번 판 기록: ${tallyText()} · 지금 정치력 등급 <b>${grade().t}</b></p>`}
   <p class="hint">결말 도감 ${n} / ${ALL.length}</p>
-  <div class="next row">${live?'':`<button class="btn" id="retry">이 장면부터 다시 고르기</button>`}<button class="btn ${live?'':'ghost'}" id="again">처음부터</button><button class="btn ghost" id="dex2">결말 도감</button></div></div>`;
+  <div class="next row">${fin?'<button class="btn" id="copy">결과 복사</button>':''}${live?'':`<button class="btn" id="retry">이 장면부터 다시 고르기</button>`}<button class="btn ${live?'':'ghost'}" id="again">처음부터</button><button class="btn ghost" id="dex2">결말 도감</button></div></div>`;
   if(!live)$('retry').onclick=()=>{Object.assign(S,{fac:S.snap.fac,path:[...S.snap.path],gen:S.snap.gen,king:S.snap.king});renderEvent()};
-  $('again').onclick=()=>{$('sur').value=S.sur;start()};
+  $('again').onclick=()=>{$('sur').value=S.sur;$('nick').value=S.nick;start()};
+  if(fin)$('copy').onclick=async()=>{const g=grade();const t=`[조선의 붕당에서 살아남기] ${S.nick} · ${S.sur}씨 가문(${S.fac?F[S.fac]:''}) · 정치력 ${g.t} · ${resultLine(true)}`;
+    try{await navigator.clipboard.writeText(t);$('copy').textContent='복사했어요'}catch(err){$('copy').textContent='복사가 막혀 있어요'}};
   $('dex2').onclick=openDex;
   side(true);
   $('card').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+function resultLine(plain){
+  const f=S.falls,d=deaths(),n=fallsN(),who=plain?S.nick:esc(S.nick);
+  if(!n)return `한 번도 무너지지 않고 ${who} 님의 가문은 살아남았습니다.`;
+  const parts=[];if(f.exile)parts.push(`${f.exile}번의 유배`);if(d)parts.push(`${d}번의 죽음`);if(f.home)parts.push(`${f.home}번의 파직`);
+  return `총 ${parts.join(', ')} 끝에 ${who} 님의 가문은 살아남았습니다.`;
+}
+function resultBox(){
+  const g=grade(),f=S.falls;
+  return `<div class="result"><div class="gseal">${seal(g.k,false)}</div><div>
+   <span class="endk">${esc(S.nick)} 님의 정치력 등급</span><h4>${g.t}</h4>
+   <p class="big">${resultLine()}</p>
+   <p class="tally">사약 ${f.poison} · 유배 ${f.exile} · 옥사 ${f.jail} · 처형 ${f.exec} · 파직·낙향 ${f.home} · 최후 ${f.war} / 걸어온 길: 사림 → ${S.path.map(p=>F[p]).join(' → ')}</p>
+   <p class="hint">${g.d} (실제 문과는 33명을 뽑아 갑과 3명, 을과 7명, 병과 23명으로 나누었고, 갑과 1등이 장원이다.)</p></div></div>`;
+}
 function openDex(){
   const rows=E.map((ev,i)=>{const es=ALL.filter(a=>a.i===i);if(!es.length)return '';
     return `<div class="dexrow"><b>제${i+1}장 · ${ev.y} ${ev.t}</b><div class="chips">${es.map(a=>got.has(a.id)?`<span class="got ${a.e.k==='live'?'live':''}">${a.e.st||STAMP[a.e.k]} · ${a.e.t}</span>`:'<span>???</span>').join('')}</div></div>`}).join('');
@@ -594,7 +646,12 @@ $('dex').addEventListener('click',e=>{if(e.target.id==='dex')$('dex').hidden=tru
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dex').hidden=true});
 
 function side(ended){
-  $('who').innerHTML=`${esc(S.sur)}씨 가문 ${S.gen}대 가장 <span class="badge">${S.fac?F[S.fac]:'붕당 미정'}</span>`;
+  $('who').innerHTML=`<b>${esc(S.nick)}</b> · ${esc(S.sur)}씨 가문 ${S.gen}대 가장 <span class="badge">${S.fac?F[S.fac]:'붕당 미정'}</span>`;
+  const lv=Math.min(15,S.i+(ended&&S.i===E.length-1?1:0)),g=grade();
+  $('lvp').innerHTML=`<div class="lv"><strong>Lv.${lv===15?'MAX':lv}</strong><span>지금 등급 <b>${g.t}</b></span></div>
+   <div class="lvbar"><i style="width:${lv/15*100}%"></i></div>
+   <div class="grades">${GR.map(x=>`<span class="${x===g?'on':''}">${x.t}</span>`).join('')}</div>
+   <p class="tally">${tallyText()}</p>`;
   $('tl').innerHTML=E.map((e,i)=>`<i class="${i<S.i?'done':i===S.i?'now':''}" title="${e.y} ${e.t}"></i>`).join('');
   $('tlh').textContent=ended?`제${S.i+1}장에서 이야기가 끝났다. 결말 도감 ${got.size}/${ALL.length}`:`제${S.i+1}장 · ${E[S.i].y}년 ${E[S.i].t}`;
   tree();
@@ -625,7 +682,7 @@ function tree(){
 
 $('heroart').innerHTML=scene('court',[{x:230,name:'동인',mood:'angry',robe:RED},{x:400,name:'임금',king:1,hat:'king'},{x:570,name:'서인',mood:'angry',robe:RED,beard:'long',flip:1}]);
 $('go').onclick=start;
-$('sur').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
+$('sur').addEventListener('keydown',e=>{if(e.key==='Enter')start()});$('nick').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 $('dex0').onclick=openDex;$('dex1').onclick=openDex;
 $('home1').onclick=()=>{$('game').hidden=true;$('intro').hidden=false;scrollTo({top:0})};
 }
