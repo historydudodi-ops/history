@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>교사 현황판 · 조선의 붕당에서 살아남기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#22305a,#0f1628);--paper:light-dark(#fcfbf6,#1c2440);--paper2:light-dark(#f0ede2,#252f50);
+--ink:light-dark(#1d2236,#e9e6dc);--soft:light-dark(#5b6075,#a9adbf);
+--red:light-dark(#c4362b,#e5584a);--gold:light-dark(#a8781f,#d9a948);--line:light-dark(#d9d3c2,#36416a);--ok:light-dark(#2f7a52,#5fbf8a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",system-ui,sans-serif}
+h1,h2,h3{font-family:"Nanum Myeongjo",serif;margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.panel{background:var(--paper);border-radius:14px;padding:18px 20px;box-shadow:0 12px 34px #0004}
+.btn{min-height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.85}
+.btn:disabled{opacity:.6;cursor:wait}
+/* 로그인 */
+#login{min-height:100svh;display:grid;place-items:center}
+#login .panel{width:min(400px,100%)}
+#login h1{font-size:24px;margin-bottom:4px}
+#login p{margin:0 0 14px;color:var(--soft)}
+#login label{display:block;font-weight:700;margin:10px 0 4px}
+#login input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper2);color:var(--ink)}
+#login .btn{width:100%;margin-top:16px}
+.msg{min-height:1.6em;margin-top:10px;font-size:14px;color:var(--red)}
+/* 상단 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#f3efe2;margin-bottom:16px}
+.top h1{font-size:clamp(20px,3vw,26px)}
+.top .sub{font-size:13px;color:#cfd3e4}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer;background:#ffffff1a;padding:8px 12px;border-radius:10px}
+.tools input{width:18px;height:18px;accent-color:var(--red)}
+.status{font-size:13px;color:#cfd3e4}
+.status.err{color:#ffb3a8}
+/* 요약 */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.tile{background:var(--paper);border-radius:14px;padding:14px 18px}
+.tile span{display:block;font-size:13px;color:var(--soft)}
+.tile b{display:block;font-family:"Nanum Myeongjo",serif;font-size:32px;line-height:1.2;color:var(--red)}
+.tile small{color:var(--soft);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.side{display:grid;gap:16px}
+.panel h2{font-size:18px;margin-bottom:10px}
+.hint{font-size:12px;color:var(--soft);margin:8px 0 0}
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--soft);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle}
+.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.nick{font-weight:700;word-break:break-all}
+.lv{display:inline-block;border-radius:6px;padding:1px 9px;font-size:13px;font-weight:700;background:var(--paper2)}
+.lv.g0{background:var(--red);color:#fff}.lv.g1{background:var(--gold);color:#fff}
+.bar{height:8px;border-radius:5px;background:var(--paper2);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.dist{display:grid;gap:8px}
+.dist div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
+.dist .bar i{background:var(--red)}
+.dist em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--soft);padding:18px 0;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<!-- 로그인 화면 -->
+<section id="login" class="wrap">
+  <form class="panel" id="loginForm" autocomplete="on">
+    <h1>교사 현황판</h1>
+    <p>조선의 붕당에서 살아남기 · 선생님 계정으로 로그인하세요.</p>
+    <label for="email">이메일</label>
+    <input id="email" type="email" required autocomplete="username">
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" required autocomplete="current-password">
+    <button class="btn" id="loginBtn" type="submit">로그인</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</section>
+
+<!-- 현황판 -->
+<section id="board" class="wrap" hidden>
+  <div class="top">
+    <div>
+      <h1>조선의 붕당에서 살아남기 · 현황판</h1>
+      <div class="sub" id="who"></div>
+    </div>
+    <div class="tools">
+      <label><input type="checkbox" id="todayOnly" checked> 오늘 기록만 보기</label>
+      <button class="btn ghost" id="refreshBtn" type="button">지금 새로 고침</button>
+      <button class="btn ghost" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </div>
+  <p class="status" id="status" role="status">불러오는 중…</p>
+
+  <div class="tiles">
+    <div class="tile"><span>참여 학생 수</span><b id="tStudents">-</b><small>닉네임 기준</small></div>
+    <div class="tile"><span>끝낸 판 수</span><b id="tPlays">-</b><small>15장까지 마친 횟수</small></div>
+    <div class="tile"><span>평균 레벨</span><b id="tLevel">-</b><small>학생별 최근 판 기준</small></div>
+    <div class="tile"><span>평균 소요시간</span><b id="tTime">-</b><small>한 판(15장) 기준</small></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>학생별 현황</h2>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>닉네임</th><th>레벨</th><th>첫 시도 생존</th><th>소요시간</th><th>판 수</th><th>마지막 기록</th></tr></thead>
+          <tbody id="students"></tbody>
+        </table>
+      </div>
+      <p class="hint">레벨·생존·소요시간은 학생의 가장 최근 판 기준입니다. 레벨은 게임의 정치력 등급(장원~낙방)을 '첫 시도에 무너진 장 수'로 계산한 것이라, 한 장에서 여러 번 무너진 학생은 게임 화면보다 한 단계 높게 보일 수 있습니다.</p>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h2>레벨 분포</h2>
+        <div class="dist" id="dist"></div>
+      </div>
+      <div class="panel">
+        <h2>장(문항)별 첫 시도 생존율</h2>
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>문항</th><th>성취기준</th><th>생존율</th><th>평균</th></tr></thead>
+            <tbody id="questions"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(()=>{
+const SB_URL='https://aeaxyautzzgwxcjbcrjp.supabase.co';
+const SB_KEY='sb_publishable_1a8wcNOxbxWmUNDqW64f6g_0Hpy8Ebx';
+const $=id=>document.getElementById(id);
+/* 학생이 입력한 값은 모두 이 함수를 거쳐 화면에 넣는다 */
+const esc=s=>String(s??'').replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+
+if(!window.supabase){$('loginMsg').textContent='Supabase 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침해 주세요.';return}
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+
+/* 게임과 같은 등급 기준: 1~14장에서 무너진 횟수 */
+const GR=[{max:0,t:'장원'},{max:2,t:'갑과'},{max:5,t:'을과'},{max:9,t:'병과'},{max:1e9,t:'낙방'}];
+const gradeOf=wrong=>GR.findIndex(g=>wrong<=g.max);
+const TITLES=['관리 추천 자리','기축옥사','정철이 쫓겨나다','임진왜란','인목대비 폐모','인조반정','1차 예송','2차 예송','경신환국','노론·소론 분화','기사환국','갑술환국','신임옥사','이인좌의 난','탕평비'];
+const qTitle=id=>{const m=/^bungdang-(\d{2})$/.exec(id);return m?`${+m[1]}장 ${TITLES[+m[1]-1]||''}`:id};
+const qNum=id=>{const m=/^bungdang-(\d{2})$/.exec(id);return m?+m[1]:999};
+
+const fmtTime=ms=>{if(!isFinite(ms)||ms<=0)return '-';const s=Math.round(ms/1000),m=Math.floor(s/60);return m?`${m}분 ${s%60}초`:`${s}초`};
+const fmtWhen=iso=>{const d=new Date(iso),now=new Date();
+  const hm=d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  return d.toDateString()===now.toDateString()?hm:`${d.getMonth()+1}/${d.getDate()} ${hm}`};
+
+let timer=null,busy=false;
+
+/* ---------- 로그인 ---------- */
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('loginBtn').disabled=true;$('loginMsg').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});
+  $('loginBtn').disabled=false;
+  if(error){$('loginMsg').textContent=/invalid/i.test(error.message)?'이메일 또는 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+error.message}
+});
+$('logoutBtn').onclick=()=>sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_ev,session)=>{
+  if(session){
+    $('login').hidden=true;$('board').hidden=false;
+    $('who').textContent=`${session.user.email} 로그인 · 10초마다 자동으로 새로 고칩니다`;
+    $('pw').value='';
+    if(!timer){load();timer=setInterval(load,10000)}
+  }else{
+    clearInterval(timer);timer=null;
+    $('board').hidden=true;$('login').hidden=false;
+  }
+});
+
+$('todayOnly').onchange=load;
+$('refreshBtn').onclick=load;
+
+/* ---------- 불러오기 (1000행씩 나눠 받기) ---------- */
+async function fetchAll(){
+  const rows=[],PAGE=1000,MAX=30;
+  let since=null;
+  if($('todayOnly').checked){const d=new Date();d.setHours(0,0,0,0);since=d.toISOString()}
+  for(let p=0;p<MAX;p++){
+    let q=sb.from('quiz_results').select('nickname,question_id,standard,correct,time_ms,created_at')
+      .order('created_at',{ascending:false}).order('id',{ascending:true}).range(p*PAGE,p*PAGE+PAGE-1);
+    if(since)q=q.gte('created_at',since);
+    const {data,error}=await q;
+    if(error)throw error;
+    rows.push(...data);
+    if(data.length<PAGE)break;
+  }
+  return rows;
+}
+
+async function load(){
+  if(busy)return;busy=true;
+  try{
+    const rows=await fetchAll();
+    render(rows);
+    $('status').className='status';
+    $('status').textContent=`마지막 갱신 ${new Date().toLocaleTimeString('ko-KR')} · ${$('todayOnly').checked?'오늘':'전체'} 기록 ${rows.length}행`;
+  }catch(err){
+    $('status').className='status err';
+    $('status').textContent='불러오지 못했어요: '+(err&&err.message||err)+' (10초 뒤 다시 시도합니다)';
+  }finally{busy=false}
+}
+
+/* ---------- 계산 + 그리기 ---------- */
+function render(rows){
+  /* 한 번에 저장된 15행은 created_at이 같다 → 닉네임+시각으로 한 판을 묶는다 */
+  const plays=new Map();
+  for(const r of rows){
+    const k=r.nickname+'\u0000'+r.created_at;
+    if(!plays.has(k))plays.set(k,{nick:r.nickname,at:r.created_at,rows:[]});
+    plays.get(k).rows.push(r);
+  }
+  const P=[...plays.values()].map(p=>{
+    const n=p.rows.filter(r=>r.correct).length;
+    const wrong=p.rows.filter(r=>!r.correct&&qNum(r.question_id)<=14).length;
+    return{...p,total:p.rows.length,correct:n,g:gradeOf(wrong),ms:p.rows.reduce((a,r)=>a+(r.time_ms||0),0)};
+  });
+
+  /* 학생별 */
+  const S=new Map();
+  for(const p of P){
+    const s=S.get(p.nick)||{nick:p.nick,plays:0,last:null};
+    s.plays++;
+    if(!s.last||p.at>s.last.at)s.last=p;
+    S.set(p.nick,s);
+  }
+  const students=[...S.values()].sort((a,b)=>b.last.at.localeCompare(a.last.at));
+
+  $('tStudents').textContent=students.length;
+  $('tPlays').textContent=P.length;
+  if(students.length){
+    const avgG=students.reduce((a,s)=>a+s.last.g,0)/students.length;
+    $('tLevel').textContent=GR[Math.round(avgG)].t;
+    $('tTime').textContent=fmtTime(P.reduce((a,p)=>a+p.ms,0)/P.length);
+  }else{$('tLevel').textContent='-';$('tTime').textContent='-'}
+
+  $('students').innerHTML=students.length?students.map(s=>{
+    const p=s.last,pct=p.total?Math.round(p.correct/p.total*100):0;
+    return `<tr><td class="nick">${esc(s.nick)}</td>
+      <td><span class="lv g${p.g}">${GR[p.g].t}</span></td>
+      <td class="num"><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div>${p.correct}/${p.total}</div></td>
+      <td class="num">${fmtTime(p.ms)}</td><td class="num">${s.plays}</td><td class="num">${esc(fmtWhen(p.at))}</td></tr>`}).join('')
+    :`<tr><td colspan="6" class="empty">${$('todayOnly').checked?'오늘':'아직'} 저장된 기록이 없어요.</td></tr>`;
+
+  /* 레벨 분포 */
+  const cnt=GR.map(()=>0);students.forEach(s=>cnt[s.last.g]++);
+  const mx=Math.max(1,...cnt);
+  $('dist').innerHTML=GR.map((g,i)=>`<div><span>${g.t}</span><div class="bar"><i style="width:${cnt[i]/mx*100}%"></i></div><em>${cnt[i]}명</em></div>`).join('');
+
+  /* 문항별 */
+  const Q=new Map();
+  for(const r of rows){
+    const q=Q.get(r.question_id)||{id:r.question_id,std:r.standard,n:0,ok:0,ms:0};
+    q.n++;if(r.correct)q.ok++;q.ms+=r.time_ms||0;Q.set(r.question_id,q);
+  }
+  const qs=[...Q.values()].sort((a,b)=>qNum(a.id)-qNum(b.id)||a.id.localeCompare(b.id));
+  $('questions').innerHTML=qs.length?qs.map(q=>{const pct=Math.round(q.ok/q.n*100);
+    return `<tr><td>${esc(qTitle(q.id))}</td><td class="num">${esc(q.std)}</td>
+      <td class="num"><div style="display:flex;gap:6px;align-items:center"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div>${pct}%</div></td>
+      <td class="num">${fmtTime(q.ms/q.n)}</td></tr>`}).join('')
+    :'<tr><td colspan="4" class="empty">기록이 없어요.</td></tr>';
+}
+})();
+</script>
+</body>
+</html>

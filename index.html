@@ -110,10 +110,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .result h4{margin:0;font-family:"Nanum Myeongjo",serif;font-size:clamp(22px,3vw,30px);line-height:1.2}
 .result p{margin:6px 0 0}
 .result .big{font-size:18px;font-weight:700}
+.savebox{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--paper2);border-left:5px solid var(--soft);font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.savebox.ok{border-left-color:var(--ok)}.savebox.ok b{color:var(--ok)}
+.savebox.err{border-left-color:var(--red)}.savebox.err b{color:var(--red)}
+.savebox small{display:block;color:var(--soft);font-size:12px}
+.savebox .btn{min-height:38px;padding:0 14px}
 @media(max-height:760px){.hero p{font-size:15px;line-height:1.55}.rules{font-size:14px}}
 @media(max-width:640px){.names{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <section id="intro" class="wrap">
@@ -280,7 +286,7 @@ function scene(bg,chars,fg=''){
 /* ---------- 이야기 ---------- */
 const X=(k,t,x,st)=>({k,t,x,st});
 const E=[
-{y:'1575',king:'선조',gen:1,t:'관리 추천 자리를 두고 갈라지다',
+{y:'1575',qid:'bungdang-01',std:'[9역11-02]',king:'선조',gen:1,t:'관리 추천 자리를 두고 갈라지다',
 in:'이조전랑은 관리를 뽑아 추천하는 자리다. 벼슬은 높지 않아도 힘이 아주 셌다. 젊은 선비 김효원이 이 자리에 오르려 하자, 왕비의 친척 심의겸이 반대했다. 선비들이 두 편으로 갈라지기 시작했다.',
 w:[['이조전랑','관리를 추천하는 힘센 자리'],['사림','성리학을 공부한 선비들'],['붕당','생각이 같은 선비들의 무리']],
 sc:{bg:'house',c:[{x:260,name:'김효원',tag:'동인',mood:'angry'},{x:540,name:'심의겸',tag:'서인',mood:'angry',beard:'long',bc:'#8a8a8a',flip:1}]},
@@ -290,7 +296,7 @@ o:{'*':'start'},v:{start:{q:'당신은 막 벼슬길에 오른 선비다. 누구
  {t:'두 사람을 화해시키겠다',d:'싸우지 말고 함께 가자.',end:X('home','양쪽에서 미움받다','당신은 두 사람을 화해시키려 했지만, 양쪽 모두 당신을 "저쪽 편"이라고 의심했다. 아무 편도 없는 당신은 벼슬을 내려놓고 고향으로 돌아갔다.','낙향')}]}},
 note:'김효원의 집은 서울 동쪽, 심의겸의 집은 서쪽에 있어서 동인, 서인이라고 불렀다. 이이가 두 편을 화해시키려 했지만 실패했다.'},
 
-{y:'1589',king:'선조',gen:1,t:'정여립 사건과 기축옥사',
+{y:'1589',qid:'bungdang-02',std:'[9역11-02]',king:'선조',gen:1,t:'정여립 사건과 기축옥사',
 in:'동인 정여립이 왕을 몰아내려 했다는 고발이 들어왔다. 서인 정철이 사건 조사를 맡았다. 정여립과 친했던 동인들이 줄줄이 잡혀 온다.',
 w:[['역모','왕을 몰아내려는 계획'],['옥사','큰 죄인을 조사하고 벌주는 사건'],['상소','신하가 왕에게 올리는 글']],
 sc:{bg:'jail',c:[{x:250,name:'정철',tag:'서인',mood:'angry',beard:'long',bc:'#8a8a8a'},{x:530,name:'잡혀 온 선비',tag:'동인',kneel:1,white:1,hat:'none',mood:'scared',flip:1}],fg:'jailfg'},
@@ -305,7 +311,7 @@ lose:{q:'동인인 당신, 정여립과 편지를 주고받은 적이 있다!',c
  {t:'밤중에 몰래 도망친다',end:X('exile','도망자','도망친 것이 죄를 인정한 증거가 되었다. 사흘 만에 붙잡힌 당신은 멀리 남쪽 섬으로 유배되었다.')}]}},
 note:'기축옥사로 이발 등 많은 동인이 죽거나 유배되었다. 이 일로 동인은 서인, 특히 정철에게 깊은 원한을 품었다.'},
 
-{y:'1591',king:'선조',gen:1,t:'세자 문제로 정철이 쫓겨나다',
+{y:'1591',qid:'bungdang-03',std:'[9역11-02]',king:'선조',gen:1,t:'세자 문제로 정철이 쫓겨나다',
 in:'정철이 선조에게 "광해군을 세자로 정하시지요"라고 말했다. 그런데 선조는 다른 아들을 마음에 두고 있었다. 화가 난 선조는 정철을 유배 보냈다.',
 w:[['세자','다음 왕이 될 왕자'],['유배','죄인을 먼 곳에 보내 살게 하는 벌'],['파직','벼슬에서 쫓아냄']],
 sc:{bg:'court',c:[{x:200,name:'동인 대신',tag:'동인'},{x:400,name:'선조',king:1,hat:'king',mood:'angry'},{x:600,name:'정철',tag:'서인',kneel:1,mood:'scared',beard:'long',bc:'#8a8a8a',flip:1}]},
@@ -320,7 +326,7 @@ lose:{q:'서인인 당신, 정철과 같은 편이라 눈총을 받는다.',ch:[
  {t:'동인 대신에게 몰래 뇌물을 바친다',end:X('home','들통난 뇌물','뇌물을 받은 동인 대신이 오히려 이 일을 임금에게 알렸다. 당신은 파직되어 웃음거리가 되었다.')}]}},
 note:'정철 처벌 문제로 동인은 강경한 북인과 온건한 남인으로 나뉘었다. 이제 붕당은 서인, 남인, 북인 셋이 되었다.'},
 
-{y:'1592',king:'선조',gen:1,t:'임진왜란이 일어나다',
+{y:'1592',qid:'bungdang-04',std:'[9역11-03]',king:'선조',gen:1,t:'임진왜란이 일어나다',
 in:'일본군이 부산에 쳐들어와 20일 만에 한양까지 올라왔다. 선조는 북쪽 의주로 피란을 떠났다. 지금은 편 가르기를 할 때가 아니다.',
 w:[['의병','나라를 지키려 스스로 일어난 백성의 군대'],['피란','난리를 피해 옮겨 감']],
 sc:{bg:'war',c:[{x:290,name:'의병장',hat:'gat',robe:'#ecebe4',badge:false,mood:'angry',beard:'long'},{x:470,name:'의병',hat:'gat',robe:'#d8d2c0',badge:false,s:.9,mood:'angry',beard:'none'}],fg:'warfg'},
@@ -330,7 +336,7 @@ o:{'*':'mid'},v:{mid:{q:'당신은 무엇을 할까?',ch:[
  {t:'일본군과 몰래 협상해 우리 고향만은 지킨다',end:X('exec','적과 손잡은 죄','일본군과 몰래 만난 사실이 들통났다. 당신은 적과 손잡은 죄로 처형되었다.')}]}},
 note:'곽재우, 정인홍 같은 조식의 제자들(북인 쪽)이 의병장으로 활약해 전쟁 뒤 북인이 힘을 얻었다. 남인 유성룡은 영의정으로 전쟁을 이끌었다.'},
 
-{y:'1618',king:'광해군',gen:2,t:'인목대비를 내쫓을 것인가',
+{y:'1618',qid:'bungdang-05',std:'[9역12-01]',king:'광해군',gen:2,t:'인목대비를 내쫓을 것인가',
 in:'광해군이 왕이 되고 북인이 나랏일을 맡았다. 북인은 광해군의 자리를 위협한다며 어린 영창대군을 죽음에 이르게 했다. 이제 영창대군의 어머니 인목대비를 대비 자리에서 내쫓자(폐모)는 말이 나온다.',
 w:[['대비','왕의 어머니나 할머니'],['폐모','어머니(대비)를 그 자리에서 내쫓음'],['변절','지키던 편을 바꿈']],
 sc:{bg:'court',c:[{x:210,name:'북인 대신',tag:'북인',mood:'angry'},{x:400,name:'광해군',king:1,hat:'king'},{x:590,name:'반대하는 신하',tag:'남인',mood:'scared',flip:1}]},
@@ -345,7 +351,7 @@ lose:{q:'당신의 당은 북인에게 밀려나 있다.',ch:[
  {t:'살기 위해 북인 편에 붙어 폐모에 찬성한다',end:X('exec','변절자의 최후','5년 뒤 인조반정이 일어나자, 당신은 폐모에 찬성한 죄로 처형되었다. 원래 당의 동료들도 당신을 감싸 주지 않았다.')}]}},
 note:'남인 이원익 등은 폐모에 반대하다 유배를 갔다. 인목대비는 서궁에 갇혔다. 서인은 이 일을 "어머니를 내쫓고 동생을 죽였다(폐모살제)"며 반정의 명분으로 삼았다.'},
 
-{y:'1623',king:'인조',gen:2,t:'인조반정',
+{y:'1623',qid:'bungdang-06',std:'[9역12-01]',king:'인조',gen:2,t:'인조반정',
 in:'서인이 밤중에 군사를 이끌고 궁궐로 들어가 광해군을 몰아냈다. 그리고 인조를 새 왕으로 세웠다. 이렇게 신하들이 왕을 바꾸는 일을 반정이라고 한다.',
 w:[['반정','신하들이 왕을 몰아내고 새 왕을 세움'],['공신','큰 공을 세워 상을 받은 신하']],
 sc:{bg:'gate',c:[{x:240,name:'반정군',hat:'gat',robe:'#2c4a7a',badge:false,mood:'angry',beard:'none'},{x:410,name:'서인 공신',tag:'서인',mood:'angry'},{x:580,name:'반정군',hat:'gat',robe:'#2c4a7a',badge:false,mood:'angry',flip:1}]},
@@ -364,7 +370,7 @@ lose:{q:'북인인 당신, 우리 당이 무너졌다! 북인 대신들이 붙�
  {t:'숨어서 반정군을 몰아낼 군사를 모은다',end:X('exec','실패한 역모','군사를 모은다는 소문은 금방 퍼졌다. 당신은 역모를 꾸민 죄로 붙잡혀 처형되었다.')}]}},
 note:'인조반정 뒤 북인은 거의 사라졌다. 서인이 나라를 이끌고, 남인 일부가 함께하며 서로를 견제했다.'},
 
-{y:'1659',king:'현종',gen:3,t:'첫 번째 예송 · 상복을 몇 년 입을까',
+{y:'1659',qid:'bungdang-07',std:'[9역12-01]',king:'현종',gen:3,t:'첫 번째 예송 · 상복을 몇 년 입을까',
 in:'효종이 세상을 떠났다. 효종의 새어머니 자의대비는 상복을 몇 년 입어야 할까? 서인은 "효종은 둘째 아들이니 1년", 남인은 "왕이 되었으니 첫째 아들처럼 3년"이라고 맞섰다.',
 w:[['예송','장례 예절을 둘러싼 논쟁'],['상복','장례 때 입는 옷']],
 sc:{bg:'court',c:[{x:400,y:340,s:.8,name:'현종',king:1,hat:'king'},{x:220,name:'송시열',tag:'서인',mood:'angry',beard:'long',bc:'#8a8a8a'},{x:580,name:'허목',tag:'남인',mood:'angry',beard:'long',bc:'#9a9a9a',flip:1}]},
@@ -379,7 +385,7 @@ lose:{q:'남인인 당신, 3년설이 밀리고 있다.',ch:[
  {t:'상복 따위 아무려면 어떠냐며 비웃는다',end:X('home','예의를 모르는 자','예법을 목숨처럼 여기던 시대였다. 당신의 말은 양쪽 모두를 화나게 했고, 당신은 파직되었다.')}]}},
 note:'서인의 1년설이 받아들여졌다. 남인 윤선도는 서인을 강하게 비판하다 유배되었다. 이 논쟁은 "왕도 보통 선비와 같은 예법을 따라야 할까?"라는 문제이기도 했다.'},
 
-{y:'1674',king:'현종',gen:3,t:'두 번째 예송',
+{y:'1674',qid:'bungdang-08',std:'[9역12-01]',king:'현종',gen:3,t:'두 번째 예송',
 in:'이번에는 효종의 왕비가 세상을 떠났다. 자의대비의 상복을 또 정해야 한다. 서인은 "둘째 며느리이니 9개월", 남인은 "첫째 며느리처럼 1년"을 주장했다.',
 w:[['예송','장례 예절을 둘러싼 논쟁']],
 sc:{bg:'court',c:[{x:210,name:'서인 대신',tag:'서인',mood:'scared'},{x:400,name:'현종',king:1,hat:'king'},{x:590,name:'남인 대신',tag:'남인',mood:'smile',flip:1}]},
@@ -394,7 +400,7 @@ lose:{q:'서인인 당신, 9개월설이 밀렸다.',ch:[
  {t:'"송시열 대감 탓이다"라며 혼자 빠져나간다',end:X('home','배신자라는 낙인','살아남긴 했지만, 서인 동료들은 당신을 배신자라 부르며 등을 돌렸다. 당신 가문은 조정에서 잊혔다.','낙향')}]}},
 note:'남인의 1년설이 받아들여졌다. 곧이어 왕이 된 숙종 때 남인이 나랏일을 맡았다.'},
 
-{y:'1680',king:'숙종',gen:4,t:'경신환국 · 남인이 한꺼번에 쫓겨나다',
+{y:'1680',qid:'bungdang-09',std:'[9역12-01]',king:'숙종',gen:4,t:'경신환국 · 남인이 한꺼번에 쫓겨나다',
 in:'숙종은 한 당을 통째로 쫓아내고 다른 당을 불러들이는 "환국"으로 신하들을 다스렸다. 비 오는 날, 남인 영의정 허적이 허락도 없이 궁궐의 기름 천막을 가져다 썼다. 화가 난 숙종이 남인을 쫓아내던 중, 허적의 아들이 역모를 꾸몄다는 고발까지 들어왔다.',
 w:[['환국','나랏일을 맡은 붕당이 한꺼번에 바뀌는 일'],['사약','임금이 죄인에게 내리는 독약']],
 sc:{bg:'court',c:[{x:200,name:'서인 대신',tag:'서인'},{x:400,name:'숙종',king:1,hat:'king',mood:'angry'},{x:600,name:'허적',tag:'남인',kneel:1,mood:'scared',beard:'long',bc:'#8a8a8a',flip:1}]},
@@ -409,7 +415,7 @@ lose:{q:'남인인 당신, 우리 당이 한순간에 무너졌다!',ch:[
  {t:'살기 위해 다른 남인을 거짓으로 고발한다',end:X('jail','거짓 고발','거짓말은 금방 들통났다. 당신은 남을 모함한 죄로 옥에 갇혔다.')}]}},
 note:'경신환국으로 허적, 윤휴 등 남인이 죽임을 당하고 서인이 다시 나랏일을 맡았다.'},
 
-{y:'1683',king:'숙종',gen:4,t:'서인이 노론과 소론으로 갈라지다',
+{y:'1683',qid:'bungdang-10',std:'[9역12-01]',king:'숙종',gen:4,t:'서인이 노론과 소론으로 갈라지다',
 in:'남인을 얼마나 벌할지를 두고 서인끼리 의견이 갈렸다. 나이 든 송시열은 "엄하게!", 젊은 선비들은 "너그럽게!"를 외쳤다. 송시열과 그의 제자 윤증 사이도 틀어졌다.',
 w:[['노론','송시열을 따르는 서인'],['소론','윤증을 따르는 서인']],
 sc:{bg:'study',c:[{x:260,name:'송시열',tag:'노론',mood:'angry',beard:'long',bc:'#a0a0a0'},{x:540,name:'윤증',tag:'소론',mood:'angry',beard:'short',flip:1}]},
@@ -424,7 +430,7 @@ mid:{q:'남인인 당신은 시골에서 서인이 갈라지는 것을 지켜본
  {t:'서인 정권을 뒤엎자는 비밀 모임에 나간다',end:X('exec','역모의 모임','모임에 있던 누군가가 고발했다. 당신은 역모를 꾸민 죄로 처형되었다.')}]}},
 note:'서인은 남인에게 강경한 노론(송시열)과 온건한 소론(윤증)으로 나뉘었다. 이로써 붕당의 갈래가 모두 나왔다.'},
 
-{y:'1689',king:'숙종',gen:4,t:'기사환국 · 장희빈의 아들',
+{y:'1689',qid:'bungdang-11',std:'[9역12-01]',king:'숙종',gen:4,t:'기사환국 · 장희빈의 아들',
 in:'숙종은 장희빈이 낳은 아들을 원자로 정하려 했다. 서인은 "왕비(인현왕후)가 아직 젊으니 기다리자"며 반대했다. 화가 난 숙종은 서인을 쫓아내고 남인을 다시 불렀다.',
 w:[['원자','왕의 맏아들, 다음 왕 후보']],
 sc:{bg:'court',c:[{x:200,name:'남인 대신',tag:'남인',mood:'smile'},{x:400,name:'숙종',king:1,hat:'king',mood:'angry'},{x:600,name:'송시열',tag:'노론',kneel:1,mood:'scared',beard:'long',bc:'#b0b0b0',flip:1}]},
@@ -439,7 +445,7 @@ lose:{q:'서인인 당신, 우리 당이 쫓겨나고 있다.',ch:[
  {t:'살기 위해 장희빈 편으로 돌아선다',end:X('exile','변절자의 유배','5년 뒤 서인이 돌아왔을 때, 동료들은 편을 바꾼 당신을 용서하지 않았다. 당신은 유배를 떠났다.')}]}},
 note:'서인의 큰 어른 송시열이 사약을 받았다. 인현왕후는 왕비 자리에서 쫓겨났고 장희빈이 왕비가 되었다.'},
 
-{y:'1694',king:'숙종',gen:4,t:'갑술환국 · 인현왕후가 돌아오다',
+{y:'1694',qid:'bungdang-12',std:'[9역12-01]',king:'숙종',gen:4,t:'갑술환국 · 인현왕후가 돌아오다',
 in:'숙종은 다시 마음을 바꿨다. 인현왕후를 왕비로 다시 맞고, 장희빈을 희빈으로 낮췄다. 남인은 쫓겨나고 서인이 돌아왔다.',
 w:[['환국','나랏일을 맡은 붕당이 한꺼번에 바뀌는 일']],
 sc:{bg:'court',c:[{x:200,name:'서인 대신',tag:'노론',mood:'smile'},{x:400,name:'숙종',king:1,hat:'king'},{x:600,name:'남인 대신',tag:'남인',kneel:1,mood:'scared',flip:1}]},
@@ -454,7 +460,7 @@ lose:{q:'남인인 당신, 우리 당이 다시 무너졌다.',ch:[
  {t:'인현왕후가 돌아오지 못하게 몰래 일을 꾸민다',end:X('exec','들통난 음모','음모는 금방 들통났다. 당신은 처형되었다.')}]}},
 note:'갑술환국 뒤 남인은 조정에서 크게 밀려나 오랫동안 다시 일어서지 못했다. 이제 노론과 소론이 맞서게 된다.'},
 
-{y:'1721',king:'경종',gen:5,t:'신임옥사 · 왕의 동생을 둘러싼 싸움',
+{y:'1721',qid:'bungdang-13',std:'[9역12-01]',king:'경종',gen:5,t:'신임옥사 · 왕의 동생을 둘러싼 싸움',
 in:'장희빈의 아들 경종이 왕이 되었다. 경종은 몸이 약하고 자식이 없었다. 노론은 경종의 동생 연잉군을 세제로 세우고, 나랏일까지 맡기자고 했다. 소론은 "임금을 무시하는 짓"이라며 반격했다.',
 w:[['세제','다음 왕이 될 왕의 동생']],
 sc:{bg:'court',c:[{x:200,name:'노론 대신',tag:'노론',mood:'angry'},{x:400,name:'경종',king:1,hat:'king',mood:'scared',beard:'none'},{x:600,name:'소론 대신',tag:'소론',mood:'angry',flip:1}]},
@@ -473,7 +479,7 @@ mid:{q:'남인인 당신, 노론과 소론의 싸움을 지켜본다.',ch:[
  {t:'노론 편에 서서 소론을 공격한다',end:X('exile','소론의 표적','그때 힘을 쥔 소론은 당신을 가만두지 않았다. 당신은 유배되었다.')}]}},
 note:'1721~1722년 신임옥사로 김창집, 이이명, 이건명, 조태채 등 노론 대신 넷이 죽임을 당했다. 세제 연잉군도 큰 위기를 겪었다.'},
 
-{y:'1728',king:'영조',gen:5,t:'이인좌의 난',
+{y:'1728',qid:'bungdang-14',std:'[9역12-01]',king:'영조',gen:5,t:'이인좌의 난',
 in:'1724년 연잉군이 왕(영조)이 되었다. 1728년, 소론 강경파와 일부 남인이 "영조가 경종을 독살했다"는 소문을 내세우며 반란을 일으켰다. 반란군은 청주성을 차지했다.',
 w:[['반란','나라에 맞서 무기를 드는 일'],['진압','반란을 힘으로 눌러 가라앉힘']],
 sc:{bg:'war',c:[{x:270,name:'반란군',hat:'gat',robe:'#6b4a2a',badge:false,mood:'angry',beard:'short'},{x:520,name:'오명항',tag:'소론',mood:'angry',flip:1}]},
@@ -488,7 +494,7 @@ mid:{q:'반란군이 당신 당의 이름을 내걸었다! 어느 편에 설까?
  {t:'문을 걸어 잠그고 아무 편도 들지 않는다',end:X('exile','내통했다는 의심','"왜 진압에 나서지 않았나?" 당신은 반란군과 몰래 통했다는 의심을 받고 유배되었다.')}]}},
 note:'반란 진압을 이끈 오명항은 소론이었다. 이 사건 뒤 영조는 붕당 싸움을 막으려고 탕평책을 더 강하게 밀어붙였다.'},
 
-{y:'1742',king:'영조',gen:5,t:'탕평비를 세우다',
+{y:'1742',qid:'bungdang-15',std:'[9역12-01]',king:'영조',gen:5,t:'탕평비를 세우다',
 in:'영조는 어느 당이든 가리지 않고 고르게 인재를 쓰는 탕평책을 펼쳤다. 1741년에는 싸움의 불씨였던 이조전랑의 후임자 추천권을 없앴고, 1742년에는 성균관 앞에 탕평비를 세웠다. 167년 전 이조전랑 다툼에서 시작된 이야기가 여기서 끝난다.',
 w:[['탕평','어느 쪽에도 치우치지 않고 고르게 함'],['성균관','나라에서 세운 최고 교육 기관']],
 sc:{bg:'stele',c:[{x:420,name:'영조',king:1,hat:'king',mood:'smile'},{x:580,s:.85,name:'노론 신하',tag:'노론'},{x:710,s:.85,name:'소론 신하',tag:'소론',flip:1}]},
@@ -553,7 +559,7 @@ function tallyText(){
 function start(){
   const sur=($('sur').value||'김').trim().slice(0,4)||'김';
   const nick=($('nick').value||'').trim().slice(0,10)||`${sur}씨 가장`;
-  S={sur,nick,fac:null,path:[],gen:1,king:'선조',i:0,snap:null,falls:{poison:0,exile:0,jail:0,exec:0,home:0,war:0}};
+  S={sur,nick,fac:null,path:[],gen:1,king:'선조',i:0,snap:null,falls:{poison:0,exile:0,jail:0,exec:0,home:0,war:0},rec:[],saved:false,saving:false};
   $('intro').hidden=true;$('game').hidden=false;
   renderEvent();scrollTo({top:0});
 }
@@ -561,6 +567,7 @@ function start(){
 function renderEvent(){
   const ev=E[S.i];
   S.snap={fac:S.fac,path:[...S.path],gen:S.gen,king:S.king};
+  if(!S.rec[S.i])S.rec[S.i]={t0:performance.now(),fails:0,ms:0,correct:false,done:false};
   let pre='';
   if(ev.gen>S.gen){S.gen=ev.gen;pre+=`<p class="gen">세월이 흘러 ${esc(S.sur)}씨 가문의 <b>${ev.gen}대 가장</b>이 집안을 이었다.</p>`}
   if(ev.king!==S.king){S.king=ev.king;pre+=`<p class="gen">새 임금 <b>${ev.king}</b>이(가) 왕위에 올랐다.</p>`}
@@ -580,6 +587,7 @@ function renderEvent(){
 function choose(key,ci){
   const ev=E[S.i],c=ev.v[key].ch[ci];
   if(c.end)return ending(c.end,`${S.i}-${key}-${ci}`);
+  markDone(true);
   if(c.set){S.fac=c.set;S.path.push(c.set)}
   $('card').querySelector('.q').remove();
   $('card').querySelector('.choices').outerHTML=`<div class="safe"><b>살아남았다!</b> ${c.t}<br>${c.r}</div>
@@ -593,7 +601,8 @@ function choose(key,ci){
 function ending(e,id){
   const ev=E[S.i];got.add(id);save();
   const fin=S.i===E.length-1;
-  if(!fin)S.falls[e.k]++;
+  if(!fin){S.falls[e.k]++;if(S.rec[S.i])S.rec[S.i].fails++}
+  else markDone(e.k==='live');
   const live=e.k==='live'||fin,out=['exile','home'].includes(e.k);
   const me={x:400,name:`${S.sur}씨 가장`,robe:rc(ev.y)};
   let chars;
@@ -617,8 +626,40 @@ function ending(e,id){
   if(fin)$('copy').onclick=async()=>{const g=grade();const t=`[조선의 붕당에서 살아남기] ${S.nick} · ${S.sur}씨 가문(${S.fac?F[S.fac]:''}) · 정치력 ${g.t} · ${resultLine(true)}`;
     try{await navigator.clipboard.writeText(t);$('copy').textContent='복사했어요'}catch(err){$('copy').textContent='복사가 막혀 있어요'}};
   $('dex2').onclick=openDex;
+  if(fin)saveResults();
   side(true);
   $('card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Supabase 저장 ---------- */
+const SB_URL='https://aeaxyautzzgwxcjbcrjp.supabase.co';
+const SB_KEY='sb_publishable_1a8wcNOxbxWmUNDqW64f6g_0Hpy8Ebx';
+let sb=null;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){sb=null}
+function markDone(ok){
+  const r=S.rec[S.i];if(!r||r.done)return;
+  r.ms=Math.min(Math.round(performance.now()-r.t0),3600000);
+  r.correct=ok&&r.fails===0;r.done=true;
+}
+function saveMsg(cls,html){const b=$('savebox');if(!b)return;b.className='savebox '+cls;b.innerHTML=html;
+  const rb=$('resave');if(rb)rb.onclick=saveResults}
+async function saveResults(){
+  if(S.saved||S.saving)return;
+  if(!sb){saveMsg('err','<span><b>저장 실패</b> 저장 도구를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.</span><button class="btn ghost" id="resave">다시 저장</button>');
+    if(window.supabase){try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}}
+    return}
+  const nick=(S.nick||'').trim().slice(0,12)||'이름없음';
+  const rows=E.map((ev,i)=>{const r=S.rec[i]||{};return{nickname:nick,question_id:ev.qid,standard:ev.std,correct:!!r.correct,time_ms:Math.max(0,Math.round(r.ms||0))}});
+  S.saving=true;saveMsg('','기록을 선생님께 보내는 중이에요…');
+  try{
+    const {error}=await sb.from('quiz_results').insert(rows);
+    if(error)throw error;
+    S.saved=true;
+    const n=rows.filter(r=>r.correct).length;
+    saveMsg('ok',`<span><b>저장 완료!</b> ${esc(nick)} 님의 기록 ${rows.length}문항(첫 시도에 살아남은 장 ${n}개)이 선생님께 전달되었어요.</span>`);
+  }catch(err){
+    saveMsg('err',`<span><b>저장 실패</b> 기록을 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.<small>오류 내용: ${esc(err&&err.message||err)}</small></span><button class="btn ghost" id="resave">다시 저장</button>`);
+  }finally{S.saving=false}
 }
 
 function resultLine(plain){
@@ -633,6 +674,7 @@ function resultBox(){
    <span class="endk">${esc(S.nick)} 님의 정치력 등급</span><h4>${g.t}</h4>
    <p class="big">${resultLine()}</p>
    <p class="tally">사약 ${f.poison} · 유배 ${f.exile} · 옥사 ${f.jail} · 처형 ${f.exec} · 파직·낙향 ${f.home} · 최후 ${f.war} / 걸어온 길: 사림 → ${S.path.map(p=>F[p]).join(' → ')}</p>
+   <div class="savebox" id="savebox" role="status" aria-live="polite">기록을 선생님께 보내는 중이에요…</div>
    <p class="hint">${g.d} (실제 문과는 33명을 뽑아 갑과 3명, 을과 7명, 병과 23명으로 나누었고, 갑과 1등이 장원이다.)</p></div></div>`;
 }
 function openDex(){
